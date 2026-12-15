@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>VidFloz web</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6c4cff">
+<meta name="description" content="VidFloz web : publie des articles et des dessins.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎨%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f5fb;--card:#fff;--tx:#1d1b2e;--mu:#6b6882;--ac:#6c4cff;--bd:#e3e0f0;--bad:#d93a4a;--fs:16px;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12111c;--card:#1c1a2c;--tx:#eceaf8;--mu:#9b97b8;--ac:#9a85ff;--bd:#2e2b45;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12111c;--card:#1c1a2c;--tx:#eceaf8;--mu:#9b97b8;--ac:#9a85ff;--bd:#2e2b45;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:var(--fs)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--bd)}
+.logo{font-weight:800;font-size:1.25em;letter-spacing:-.5px;user-select:none;cursor:pointer}.logo b{color:var(--ac)}
+header input[type=search]{flex:1;min-width:140px;margin:0}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+input,textarea,select,button{font:inherit;color:var(--tx)}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:max(16px,1em)}
+button{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+button.on{border-color:var(--ac);color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.mu{color:var(--mu);font-size:.85em}
+canvas{width:100%;aspect-ratio:5/3;background:#fff;border:1px solid var(--bd);border-radius:10px;touch-action:none;display:block;margin-bottom:8px}
+.post h3{margin:.2em 0;overflow-wrap:anywhere}.post p{overflow-wrap:anywhere}.post img{max-width:100%;border-radius:10px;display:block;margin:8px 0}
+.tag{background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:2px 10px;font-size:.8em;cursor:pointer}
+.pin{color:var(--ac);font-size:.8em;font-weight:700}
+#banner{background:var(--ac);color:#fff;text-align:center;padding:8px;display:none}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px;height:100dvh}
+#lI{font-size:3em;user-select:none;cursor:pointer}
+#adm{position:fixed;right:10px;top:64px;z-index:60;width:min(340px,92vw);max-height:80dvh;overflow:auto;display:none;box-shadow:0 8px 30px #0005}
+#kb{position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;margin:0;padding:0;border:0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:20px;z-index:99;display:none;max-width:90vw;text-align:center}
+@media(max-width:520px){main{padding:10px}#nm{width:100%!important;margin:0 0 8px!important}}
+@media(prefers-reduced-motion:no-preference){.post{animation:in .25s}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<header>
+ <span class="logo" id="logo">Vid<b>Floz</b> web</span>
+ <input type="search" id="q" placeholder="Rechercher" aria-label="Rechercher">
+ <button id="th" title="Mode sombre" aria-label="Mode sombre">🌓</button>
+ <button id="fs" title="Taille du texte" aria-label="Taille du texte">Aa</button>
+ <button id="ab" title="Panneau admin" aria-label="Panneau admin">⚙️</button>
+</header>
+<main>
+ <section class="card">
+  <div class="row" style="margin-bottom:8px"><button id="tT" class="on">✍️ Article</button><button id="tD">🎨 Dessin</button><input id="nm" placeholder="Ton pseudo" maxlength="24" style="width:150px;margin:0 0 0 auto"></div>
+  <input id="ti" placeholder="Titre" maxlength="90">
+  <div id="wT"><textarea id="bo" rows="5" placeholder="Écris ton article… (**gras**, *italique*)"></textarea><div class="mu" id="cnt" style="margin-bottom:8px"></div></div>
+  <div id="wD" style="display:none">
+   <canvas id="cv" width="600" height="360"></canvas>
+   <div class="row" style="margin-bottom:8px"><input type="color" id="col" value="#6c4cff" style="width:48px;height:40px;padding:2px;margin:0"><input type="range" id="sz" min="1" max="30" value="5" style="width:110px;margin:0"><button id="er">Gomme</button><button id="un">↩︎ Annuler</button><button id="cl">Effacer</button></div>
+  </div>
+  <input id="tg" placeholder="Tags séparés par des virgules (facultatif)">
+  <button class="p" id="pub">Publier</button>
+ </section>
+ <div class="row" id="fl" style="margin-bottom:12px"><button data-f="all" class="on">Tout</button><button data-f="text">Articles</button><button data-f="draw">Dessins</button><button data-f="mine">Les miens</button><select id="so" style="margin-left:auto;min-height:40px;background:var(--card);border:1px solid var(--bd);border-radius:10px"><option value="new">Récents</option><option value="likes">Populaires</option></select></div>
+ <div id="feed"></div>
+ <p class="mu" style="text-align:center" id="ft"></p>
+</main>
+<section class="card" id="adm">
+ <h3 style="margin-top:0">Panneau admin</h3>
+ <div id="aLogin"><input type="password" id="ap" placeholder="Mot de passe admin" autocomplete="off"><button class="p" id="aGo">Entrer</button></div>
+ <div id="aBox" style="display:none">
+  <p class="mu" id="as"></p>
+  <input id="am" placeholder="Message de maintenance">
+  <div class="row" style="margin-bottom:8px"><button class="p" id="mOn">Mettre en maintenance</button><button id="mOff">Rouvrir</button></div>
+  <input id="an" placeholder="Bandeau d’annonce (vide = aucun)">
+  <button id="aB">Publier le bandeau</button>
+  <hr style="border-color:var(--bd)">
+  <div class="row"><button id="ex">Exporter (JSON)</button><button id="aX" style="color:var(--bad)">Tout supprimer</button></div>
+ </div>
+ <button id="ax" style="margin-top:8px">Fermer</button>
+</section>
+<div id="lock"><div id="lI">🔒</div><h1 id="lT" style="margin:0"></h1><p id="lM" class="mu"></p><button class="p" id="ring" style="display:none">🔔 Faire sonner tous les appareils</button><button id="ent" style="display:none">Entrer en tant qu’admin</button><p class="mu" id="lH"></p></div>
+<input id="kb" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-hidden="true" tabindex="-1">
+<div id="toast"></div>
+<script>
+/* ============ RÉGLAGES ============
+ FIREBASE_URL : laisse vide pour un site local (les posts restent sur chaque appareil).
+ Pour partager les posts, la fermeture et le bip entre tous les appareils, colle ici l’URL
+ de ta Realtime Database Firebase (gratuit), par ex. "https://monsite-default-rtdb.europe-west1.firebasedatabase.app"
+ (sans "/" à la fin). Voir le README. */
+const FIREBASE_URL="";
+/* Empreinte SHA-256 du code secret (aussi mot de passe admin). */
+const HASH="51b7eb6e969e2f9a2d215bbd8bf8c9bf1437519a1b1b2d8a87e596059293bbaa";
+/* ================================== */
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const uid=LS.g("vf_uid")||(()=>{const i="u"+Math.random().toString(36).slice(2,10);LS.s("vf_uid",i);return i})();
+const REMOTE=!!FIREBASE_URL.trim();
+let tree={},posts=[],st={status:"open"},admin=sessionStorage.getItem("vf_adm")==="1",mode="text",flt="all",tag="",lastRing=null,bypass=false,hist=[],eraser=false;
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",2400)};
+const rel=t=>{const s=(Date.now()-t)/1e3;return s<60?"à l’instant":s<3600?Math.floor(s/60)+" min":s<86400?Math.floor(s/3600)+" h":new Date(t).toLocaleDateString("fr-FR")};
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>").replace(/\n/g,"<br>");
+const nLikes=p=>Object.keys(p.likes||{}).length;
+/* thème & taille */
+const rt=document.documentElement;
+function theme(v){if(v){rt.dataset.theme=v;LS.s("vf_th",v)}}
+theme(LS.g("vf_th"));
+$("#th").onclick=()=>theme((rt.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))==="dark"?"light":"dark");
+let fsz=LS.g("vf_fs")||16;rt.style.setProperty("--fs",fsz+"px");
+$("#fs").onclick=()=>{fsz=fsz>=20?14:fsz+2;rt.style.setProperty("--fs",fsz+"px");LS.s("vf_fs",fsz)};
+$("#nm").value=LS.g("vf_nm")||"";$("#nm").onchange=()=>LS.s("vf_nm",$("#nm").value.trim());
+/* ---------- stockage : Firebase REST + SSE, ou localStorage ---------- */
+const url=p=>FIREBASE_URL.replace(/\/+$/,"")+p+".json";
+const setAt=(path,val)=>{const k=path.split("/").filter(Boolean);if(!k.length){tree=val||{};return}let o=tree;for(let i=0;i<k.length-1;i++){if(typeof o[k[i]]!=="object"||o[k[i]]===null)o[k[i]]={};o=o[k[i]]}if(val===null||val===undefined)delete o[k[k.length-1]];else o[k[k.length-1]]=val};
+function fromTree(){posts=Object.entries(tree.posts||{}).map(([id,d])=>({id,...d}));setState(tree.state||{status:"open"});render()}
+function connect(){
+ const es=new EventSource(url(""));
+ es.addEventListener("put",e=>{const m=JSON.parse(e.data);setAt(m.path,m.data);fromTree()});
+ es.addEventListener("patch",e=>{const m=JSON.parse(e.data);for(const k in m.data)setAt(m.path.replace(/\/$/,"")+"/"+k,m.data[k]);fromTree()});
+ es.onerror=()=>{};
+}
+function loadLocal(){posts=LS.g("vf_posts")||[];setState(LS.g("vf_st")||{status:"open"});render()}
+async function putPost(p){const{id,...d}=p;if(REMOTE){const r=await fetch(url("/posts/"+id),{method:"PUT",body:JSON.stringify(d)});if(!r.ok)throw 0}else{posts=posts.filter(x=>x.id!==id).concat(p);LS.s("vf_posts",posts);render()}}
+async function delPost(id){if(REMOTE){const r=await fetch(url("/posts/"+id),{method:"DELETE"});if(!r.ok)throw 0}else{posts=posts.filter(x=>x.id!==id);LS.s("vf_posts",posts);render()}}
+async function putState(o){if(REMOTE){const r=await fetch(url("/state"),{method:"PATCH",body:JSON.stringify(o)});if(!r.ok)throw 0}else{const s={...st,...o};LS.s("vf_st",s);setState(s)}}
+/* ---------- état du site ---------- */
+function setState(s){
+ const ring=s.ringAt||0;if(lastRing===null)lastRing=ring;
+ st=s;if(ring>lastRing){lastRing=ring;if(st.status==="closed")beep()}
+ const b=$("#banner");b.style.display=st.banner?"block":"none";b.textContent=st.banner||"";
+ const closed=st.status==="closed",mt=st.status==="maintenance",show=(closed||mt)&&!(mt&&bypass&&admin);
+ $("#lock").style.display=show?"flex":"none";
+ if(show){
+  $("#lI").textContent=closed?"🔒":"🛠️";
+  $("#lT").textContent=closed?"VidFloz web est fermé":"Maintenance en cours";
+  $("#lM").textContent=closed?"Fermé le "+new Date(st.closedAt||Date.now()).toLocaleString("fr-FR",{dateStyle:"full",timeStyle:"medium"}):(st.message||"On revient très vite.");
+  $("#ring").style.display=closed?"":"none";$("#ent").style.display=(mt&&admin)?"":"none";
+  $("#lH").textContent=closed?"Pour rouvrir : tape le code au clavier, ou touche 7 fois le cadenas sur téléphone. Touche l’écran pour activer le son.":"";
+ }
+ $("#as").textContent="Statut : "+({open:"ouvert",closed:"fermé",maintenance:"maintenance"}[st.status]||"ouvert")+" · "+posts.length+" posts";
+}
+const act=f=>async()=>{try{await f()}catch(e){toast("Action impossible (connexion ?)")}};
+$("#ent").onclick=()=>{bypass=true;setState(st)};
+$("#mOn").onclick=act(()=>{bypass=false;return putState({status:"maintenance",message:$("#am").value.trim()})});
+$("#mOff").onclick=act(()=>putState({status:"open"}));
+$("#aB").onclick=act(()=>putState({banner:$("#an").value.trim()}));
+$("#ab").onclick=()=>{$("#adm").style.display="block";panel()};$("#ax").onclick=()=>$("#adm").style.display="none";
+const panel=()=>{$("#aLogin").style.display=admin?"none":"";$("#aBox").style.display=admin?"":"none"};
+$("#aGo").onclick=async()=>{if(await sha($("#ap").value)===HASH){admin=true;sessionStorage.setItem("vf_adm","1");$("#ap").value="";panel();render();setState(st)}else toast("Mot de passe incorrect")};
+$("#aX").onclick=act(async()=>{if(!confirm("Tout supprimer ?"))return;for(const p of[...posts])await delPost(p.id);toast("Posts supprimés")});
+$("#ex").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(posts,null,1)],{type:"application/json"}));a.download="vidfloz-export.json";a.click()};
+/* ---------- code secret : clavier physique, ou clavier invisible sur mobile ---------- */
+let buf="",busy=false;
+async function feed(ch){
+ buf=(buf+ch.toUpperCase()).slice(-15);
+ if(buf.length<15||busy||!crypto.subtle)return;
+ if(await sha(buf)!==HASH)return;
+ busy=true;buf="";
+ try{if(st.status==="open"){await putState({status:"closed",closedAt:Date.now()});toast("Site fermé")}else{bypass=false;await putState({status:"open"});toast("Site rouvert")}}catch(e){toast("Connexion impossible")}
+ busy=false;$("#kb").blur();
+}
+addEventListener("keydown",e=>{
+ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1)return;
+ feed(e.key);
+});
+$("#kb").addEventListener("input",e=>{for(const c of e.target.value)feed(c);e.target.value=""});
+function multiTap(el){let n=0,t;el.addEventListener("click",()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,2000);if(n>=7){n=0;$("#kb").focus()}})}
+multiTap($("#logo"));multiTap($("#lI"));
+/* ---------- bips grave puis aigu ---------- */
+let ac=null;const unlock=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+addEventListener("pointerdown",unlock);addEventListener("keydown",unlock);
+function beep(){if(!ac)return;const t0=ac.currentTime;for(let i=0;i<3;i++)[[196,0],[988,.5]].forEach(([f,o])=>{const os=ac.createOscillator(),g=ac.createGain();os.type="square";os.frequency.value=f;g.gain.value=.15;os.connect(g);g.connect(ac.destination);const t=t0+i*1.1+o;os.start(t);os.stop(t+.4)});if(navigator.vibrate)navigator.vibrate([300,100,300])}
+$("#ring").onclick=act(async()=>{unlock();await putState({ringAt:Date.now()});if(!REMOTE)beep()});
+/* ---------- éditeur ---------- */
+function tab(m){mode=m;$("#tT").classList.toggle("on",m==="text");$("#tD").classList.toggle("on",m==="draw");$("#wT").style.display=m==="text"?"":"none";$("#wD").style.display=m==="draw"?"":"none"}
+$("#tT").onclick=()=>tab("text");$("#tD").onclick=()=>tab("draw");
+const bo=$("#bo");bo.value=LS.g("vf_draft")||"";
+const cnt=()=>{const w=bo.value.trim().split(/\s+/).filter(Boolean).length;$("#cnt").textContent=w+" mots · ~"+Math.max(1,Math.round(w/200))+" min de lecture"};
+bo.oninput=()=>{cnt();LS.s("vf_draft",bo.value)};cnt();
+const cv=$("#cv"),cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,600,360);cx.lineCap=cx.lineJoin="round";
+let dr=false;const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*360/r.height]};
+cv.onpointerdown=e=>{hist.push(cx.getImageData(0,0,600,360));if(hist.length>20)hist.shift();dr=true;cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+.1,y);cx.strokeStyle=eraser?"#fff":$("#col").value;cx.lineWidth=$("#sz").value;cx.stroke()};
+cv.onpointermove=e=>{if(!dr)return;const[x,y]=pos(e);cx.lineTo(x,y);cx.stroke()};cv.onpointerup=cv.onpointercancel=()=>dr=false;
+$("#er").onclick=e=>{eraser=!eraser;e.target.classList.toggle("on",eraser)};
+$("#un").onclick=()=>{const h=hist.pop();if(h)cx.putImageData(h,0,0)};
+$("#cl").onclick=()=>{hist.push(cx.getImageData(0,0,600,360));cx.fillStyle="#fff";cx.fillRect(0,0,600,360)};
+$("#pub").onclick=async()=>{
+ const title=$("#ti").value.trim(),body=bo.value.trim(),author=$("#nm").value.trim()||"Anonyme";
+ const tags=$("#tg").value.split(",").map(t=>t.trim().toLowerCase()).filter(Boolean).slice(0,5).join(",");
+ const p={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:mode,title,body:"",img:"",author,uid,ts:Date.now(),tags,pinned:false};
+ if(mode==="text"){if(!title||!body)return toast("Titre et texte requis");p.body=body.slice(0,8000)}
+ else{let q=.8,im=cv.toDataURL("image/webp",q);while(im.length>180000&&q>.3){q-=.15;im=cv.toDataURL("image/webp",q)}if(im.length>180000)return toast("Dessin trop lourd");p.img=im;p.title=title||"Sans titre"}
+ try{await putPost(p);$("#ti").value=$("#tg").value="";if(mode==="text"){bo.value="";LS.s("vf_draft","");cnt()}toast("Publié !")}catch(e){toast("Publication impossible (connexion ?)")}
+};
+/* ---------- fil ---------- */
+$("#q").oninput=render;$("#so").onchange=render;
+$("#fl").onclick=e=>{const f=e.target.dataset.f;if(!f)return;flt=f;tag="";document.querySelectorAll("#fl [data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===f));render()};
+function render(){
+ const q=$("#q").value.toLowerCase();
+ const l=posts.filter(p=>(flt==="all"||(flt==="mine"?p.uid===uid:p.type===flt))&&(!tag||(p.tags||"").split(",").includes(tag))&&(!q||((p.title||"")+" "+(p.body||"")+" "+p.author+" "+(p.tags||"")).toLowerCase().includes(q)));
+ l.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||($("#so").value==="likes"?nLikes(b)-nLikes(a):0)||b.ts-a.ts);
+ $("#feed").innerHTML=l.length?l.map(p=>{const lk=!!(p.likes||{})[uid],own=p.uid===uid||admin;
+  return`<article class="card post">${p.pinned?'<div class="pin">📌 Épinglé</div>':""}<h3>${esc(p.title)}</h3><div class="mu">${esc(p.author)} · ${rel(p.ts)}${p.type==="text"?" · "+Math.max(1,Math.round((p.body||"").split(/\s+/).length/200))+" min":""}</div>${p.type==="draw"&&String(p.img).startsWith("data:image/")?`<img alt="${esc(p.title)}" src="${esc(p.img)}">`:`<p>${md(p.body||"")}</p>`}<div class="row">${(p.tags||"").split(",").filter(Boolean).map(t=>`<span class="tag" data-t="${esc(t)}">#${esc(t)}</span>`).join("")}<span style="margin-left:auto"></span><button data-a="like" data-id="${esc(p.id)}" class="${lk?"on":""}" aria-label="J’aime">${lk?"❤️":"🤍"} ${nLikes(p)}</button>${admin?`<button data-a="pin" data-id="${esc(p.id)}" aria-label="Épingler">📌</button>`:""}${own?`<button data-a="del" data-id="${esc(p.id)}" aria-label="Supprimer">🗑️</button>`:""}</div></article>`}).join(""):'<p class="mu" style="text-align:center">Rien ici pour l’instant. Publie le premier post !</p>';
+ $("#ft").textContent=posts.length+" publication(s) · "+posts.filter(p=>p.type==="draw").length+" dessin(s)"+(REMOTE?"":" · mode local : les posts restent sur cet appareil");
+}
+$("#feed").onclick=async e=>{
+ const t=e.target.closest("[data-t]");if(t){tag=t.dataset.t;$("#q").value="";toast("Filtre : #"+tag);return render()}
+ const b=e.target.closest("[data-a]");if(!b)return;const p=posts.find(x=>x.id===b.dataset.id);if(!p)return;
+ try{
+  if(b.dataset.a==="like"){const l={...(p.likes||{})};l[uid]?delete l[uid]:l[uid]=true;await putPost({...p,likes:l})}
+  if(b.dataset.a==="pin")await putPost({...p,pinned:!p.pinned});
+  if(b.dataset.a==="del"&&confirm("Supprimer ce post ?"))await delPost(p.id);
+ }catch(err){toast("Action impossible (connexion ?)")}
+};
+addEventListener("keydown",e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==="/"){e.preventDefault();$("#q").focus()}if(e.key==="d")$("#th").click()});
+panel();
+if(REMOTE){render();connect()}else{loadLocal();addEventListener("storage",loadLocal)}
+</script>
+</body>
+</html>
